@@ -1,0 +1,54 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nz-parliament-petition-overlay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    // Change these two values to track a different public Parliament petition.
+    "PETITION_ID": "YOUR_PETITION_ID",
+    "PETITION_TITLE": "Your petition title",
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+    },
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nz-parliament-petition-overlay-pulses",
+      // `bun run db:create` fills in this database ID for your Cloudflare account.
+      "migrations_dir": "migrations",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PETITION_REALTIME",
+        "class_name": "PetitionRealtime",
+      },
+      {
+        "name": "PETITION_DEMO_REALTIME",
+        "class_name": "PetitionDemoRealtime",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["PetitionRealtime"],
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["PetitionDemoRealtime"],
+    },
+  ],
+}
